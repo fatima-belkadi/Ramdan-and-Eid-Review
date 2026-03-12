@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Eid & Ramadan Learning Game</title>
+
+<style>
+
+body{
+font-family: system-ui, Arial, sans-serif;
+margin:0;
+background:linear-gradient(135deg,#b8e4ff,#d9ffd8,#fff3a6);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+}
+
+.game-container{
+width:95%;
+max-width:850px;
+background:white;
+border-radius:25px;
+padding:30px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1,h2{
+text-align:center;
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:15px;
+font-size:18px;
+cursor:pointer;
+background:#7fd6ff;
+transition:0.2s;
+margin:6px;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+.option{
+display:block;
+width:100%;
+margin:8px 0;
+background:#f3f3ff;
+}
+
+.progress{
+height:15px;
+background:#eee;
+border-radius:10px;
+margin-bottom:10px;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:#8be4a8;
+border-radius:10px;
+}
+
+.hidden{
+display:none;
+}
+
+.feedback{
+margin-top:15px;
+font-weight:bold;
+}
+
+.timer{
+font-size:18px;
+margin-bottom:10px;
+}
+
+.badge{
+font-size:28px;
+margin-top:10px;
+text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+<div id="startScreen">
+
+<h1>🌙 Eid & Ramadan Game</h1>
+
+<p>Test your knowledge about Eid celebrations and Ramadan values!</p>
+
+<h3>Select Difficulty</h3>
+
+<button onclick="startGame('easy')">Easy 😊</button>
+<button onclick="startGame('medium')">Medium 😃</button>
+<button onclick="startGame('hard')">Hard 🤓</button>
+<button onclick="startGame('mixed')">Mixed 🎯</button>
+
+</div>
+
+
+<div id="gameScreen" class="hidden">
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="timer">⏱️ Time: <span id="time">20</span></div>
+
+<h2 id="question"></h2>
+
+<div id="options"></div>
+
+<div class="feedback hidden" id="feedback"></div>
+
+<button id="nextBtn" class="hidden" onclick="nextQuestion()">Next ➡️</button>
+
+</div>
+
+
+<div id="endScreen" class="hidden">
+
+<h1>🎉 Game Finished</h1>
+
+<p id="scoreText"></p>
+
+<p id="rating"></p>
+
+<div class="badge" id="badge"></div>
+
+<button onclick="location.reload()">Play Again 🔁</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* =====================================================
+QUESTION BANK
+Easy + Medium unchanged
+Hard questions are scenario based
+===================================================== */
+
+const questions=[
+
+// EASY
+
+{q:"What do Muslims celebrate after Ramadan?",
+options:["Eid Al Fitr","Christmas","Halloween","New Year"],
+answer:0,
+explanation:"Muslims celebrate Eid Al Fitr after Ramadan.",
+difficulty:"easy"},
+
+{q:"What prayer do Muslims perform on Eid?",
+options:["Friday prayer","Eid prayer","Night prayer","Rain prayer"],
+answer:1,
+explanation:"Muslims perform the Eid prayer.",
+difficulty:"easy"},
+
+{q:"What do people exchange during Eid?",
+options:["Money","Food","Greetings","Books"],
+answer:2,
+explanation:"People exchange warm greetings.",
+difficulty:"easy"},
+
+{q:"What do children often receive during Eid?",
+options:["Homework","Gifts","Exams","Uniforms"],
+answer:1,
+explanation:"Children receive gifts from family.",
+difficulty:"easy"},
+
+{q:"What do families prepare during Eid?",
+options:["Festive dishes","School tests","Uniforms","Homework"],
+answer:0,
+explanation:"Families prepare festive dishes.",
+difficulty:"easy"},
+
+{q:"What do Muslims donate to help people in need?",
+options:["Charity","Clothes","Books","Games"],
+answer:0,
+explanation:"Muslims donate charity.",
+difficulty:"easy"},
+
+{q:"Where do Muslims go to pray?",
+options:["School","Mosque","Market","Park"],
+answer:1,
+explanation:"Muslims go to the mosque to pray.",
+difficulty:"easy"},
+
+{q:"When do Muslims fast?",
+options:["Morning to night","Sunrise to sunset","All day","Only evening"],
+answer:1,
+explanation:"Fasting is from sunrise to sunset.",
+difficulty:"easy"},
+
+{q:"What meal is eaten before sunrise?",
+options:["Lunch","Suhoor","Dinner","Snack"],
+answer:1,
+explanation:"Suhoor is eaten before sunrise.",
+difficulty:"medium"},
+
+{q:"What meal is eaten after sunset?",
+options:["Breakfast","Lunch","Iftar","Snack"],
+answer:2,
+explanation:"Iftar happens after sunset.",
+difficulty:"medium"},
+
+{q:"What do families do at iftar?",
+options:["Study","Break the fast together","Travel","Work"],
+answer:1,
+explanation:"Families break the fast together.",
+difficulty:"medium"},
+
+{q:"What food is commonly eaten first at iftar?",
+options:["Rice","Dates","Bread","Soup"],
+answer:1,
+explanation:"People often eat dates and drink water.",
+difficulty:"medium"},
+
+{q:"Which behavior is polite?",
+options:["Yelling","Speaking politely","Insulting","Ignoring"],
+answer:1,
+explanation:"Speaking politely is respectful.",
+difficulty:"medium"},
+
+{q:"Which behavior shows kindness?",
+options:["Helping the poor","Ignoring people","Shouting","Stealing"],
+answer:0,
+explanation:"Helping the poor shows kindness.",
+difficulty:"medium"},
+
+
+// HARD SCENARIO QUESTIONS
+
+{
+q:"Ahmed is very hungry during Ramadan but waits until sunset before eating. What value does he show?",
+options:["Impatience","Patience","Selfishness","Aggression"],
+answer:1,
+explanation:"Waiting until sunset shows patience.",
+difficulty:"hard"
+},
+
+{
+q:"Sara takes a lot of food at iftar but throws half of it away. Which action describes her behavior?",
+options:["Helping the poor","Wasting food","Giving charity","Showing patience"],
+answer:1,
+explanation:"Throwing away food is wasting food.",
+difficulty:"hard"
+},
+
+{
+q:"Ali gives money to a poor family before Eid so they can buy food. What action is this?",
+options:["Exchanging greetings","Giving charity","Preparing dishes","Performing prayer"],
+answer:1,
+explanation:"Helping people in need by giving money is charity.",
+difficulty:"hard"
+},
+
+{
+q:"Fatima meets neighbors on Eid morning and wishes them a happy Eid with kind words. What is she doing?",
+options:["Breaking the fast","Preparing dishes","Exchanging greetings","Eating suhoor"],
+answer:2,
+explanation:"Kind words on Eid are exchanging greetings.",
+difficulty:"hard"
+},
+
+{
+q:"A child shouts angrily at his parents when they ask him to help. What behavior is this?",
+options:["Respecting parents","Helping people","Disobeying parents","Being thankful"],
+answer:2,
+explanation:"Shouting and refusing parents is disobedience.",
+difficulty:"hard"
+},
+
+{
+q:"During Ramadan a student calmly helps a classmate who is being bullied. What value does this show?",
+options:["Aggression","Kindness","Selfishness","Impatience"],
+answer:1,
+explanation:"Helping others kindly shows kindness.",
+difficulty:"hard"
+}
+
+];
+
+
+/* =========================
+GAME SETTINGS
+========================= */
+
+let current=0;
+let score=0;
+let timer;
+let timeLeft=20;
+let filtered=[];
+
+
+/* =========================
+START GAME
+========================= */
+
+function startGame(level){
+
+if(level==="mixed") filtered=[...questions];
+else filtered=questions.filter(q=>q.difficulty===level);
+
+shuffle(filtered);
+
+document.getElementById("startScreen").classList.add("hidden");
+document.getElementById("gameScreen").classList.remove("hidden");
+
+loadQuestion();
+
+}
+
+
+/* =========================
+LOAD QUESTION
+========================= */
+
+function loadQuestion(){
+
+clearInterval(timer);
+
+let q=filtered[current];
+
+document.getElementById("question").textContent=q.q;
+
+let html="";
+
+q.options.forEach((o,i)=>{
+html+=`<button class="option" onclick="answer(${i})">${o}</button>`;
+});
+
+document.getElementById("options").innerHTML=html;
+
+document.getElementById("feedback").classList.add("hidden");
+document.getElementById("nextBtn").classList.add("hidden");
+
+timeLeft=20;
+document.getElementById("time").textContent=timeLeft;
+
+timer=setInterval(()=>{
+
+timeLeft--;
+document.getElementById("time").textContent=timeLeft;
+
+if(timeLeft<=0){
+clearInterval(timer);
+showFeedback(false);
+}
+
+},1000);
+
+updateProgress();
+
+}
+
+
+/* =========================
+ANSWER
+========================= */
+
+function answer(i){
+
+clearInterval(timer);
+
+let q=filtered[current];
+let correct=(i===q.answer);
+
+if(correct){
+score+=10;
+if(timeLeft>12) score+=2;
+}
+
+showFeedback(correct);
+
+}
+
+
+function showFeedback(correct){
+
+let q=filtered[current];
+let fb=document.getElementById("feedback");
+
+fb.classList.remove("hidden");
+
+fb.innerHTML=(correct?
+"Great job 🌟":
+"No problem, try again 💪")
++"<br>"+q.explanation;
+
+document.getElementById("nextBtn").classList.remove("hidden");
+
+}
+
+
+/* =========================
+NEXT QUESTION
+========================= */
+
+function nextQuestion(){
+
+current++;
+
+if(current>=filtered.length){
+endGame();
+return;
+}
+
+loadQuestion();
+
+}
+
+
+/* =========================
+PROGRESS BAR
+========================= */
+
+function updateProgress(){
+
+let percent=(current/filtered.length)*100;
+document.getElementById("progressBar").style.width=percent+"%";
+
+}
+
+
+/* =========================
+END GAME
+========================= */
+
+function endGame(){
+
+document.getElementById("gameScreen").classList.add("hidden");
+document.getElementById("endScreen").classList.remove("hidden");
+
+let total=filtered.length*10;
+let percent=Math.round((score/total)*100);
+
+document.getElementById("scoreText").textContent=
+"Score: "+score+" | Success: "+percent+"%";
+
+let rating="";
+
+if(percent>=90) rating="🏆 Excellent";
+else if(percent>=75) rating="⭐⭐ Very Good";
+else if(percent>=60) rating="⭐ Good";
+else rating="🔄 Needs Review";
+
+document.getElementById("rating").textContent=rating;
+
+let badge="";
+
+if(percent>=90) badge="🥇 Advice Star";
+else if(percent>=75) badge="🥈 Kindness Lover";
+else if(percent>=60) badge="🥉 Hardworking Learner";
+
+document.getElementById("badge").textContent=badge;
+
+}
+
+
+/* =========================
+UTILITY: SHUFFLE QUESTIONS
+========================= */
+
+function shuffle(array){
+
+for(let i=array.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[array[i],array[j]]=[array[j],array[i]];
+}
+
+}
+
+</script>
+
+</body>
+</html>
